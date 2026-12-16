@@ -14,7 +14,7 @@ from werkzeug.utils import secure_filename
 
 from ai_advisor import AIAdvisorError, generate_resume_optimization
 from ats_checker import analyze_ats_compatibility
-from matcher import analyze_resume_match, get_embedding_model
+from matcher import analyze_resume_match
 from models import Analysis, Resume, ResumeVersion, SessionLocal, init_db
 from parser import ResumeParseError, parse_resume
 
@@ -58,10 +58,6 @@ def require_admin_key(fn):
             return jsonify({"error": "Unauthorized: invalid or missing X-Admin-Key."}), 401
         return fn(*args, **kwargs)
     return wrapper
-
-# Preload SentenceTransformer singleton once in the serving process
-if not app.debug or os.environ.get("WERKZEUG_RUN_MAIN") == "true":
-    get_embedding_model()
 
 
 @app.route("/api/health", methods=["GET"])
@@ -750,4 +746,6 @@ def admin_export_training_data():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)
+    port = int(os.environ.get("PORT", 5000))
+    debug_mode = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
+    app.run(host="0.0.0.0", port=port, debug=debug_mode, use_reloader=False)

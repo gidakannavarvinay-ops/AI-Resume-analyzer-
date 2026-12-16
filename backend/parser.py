@@ -12,8 +12,15 @@ SKILLS_DB_PATH = BASE_DIR / "skills_db.json"
 
 MIN_WORD_COUNT = 50
 
-# Load spaCy model once at module import
-nlp = spacy.load("en_core_web_sm")
+_nlp = None
+
+
+def get_nlp():
+    """Lazy-load spaCy en_core_web_sm on first request to keep startup RAM low."""
+    global _nlp
+    if _nlp is None:
+        _nlp = spacy.load("en_core_web_sm")
+    return _nlp
 
 # Load skills database
 with open(SKILLS_DB_PATH, "r", encoding="utf-8") as f:
@@ -149,7 +156,7 @@ def extract_candidate_name(text: str, doc: spacy.tokens.Doc) -> str | None:
     """
     header_lines = [line.strip() for line in text.splitlines() if line.strip()][:8]
     header_text = "\n".join(header_lines)
-    header_doc = nlp(header_text)
+    header_doc = get_nlp()(header_text)
 
     for ent in header_doc.ents:
         if ent.label_ == "PERSON":
@@ -262,7 +269,7 @@ def extract_skills(text: str) -> dict[str, list[str]]:
 def parse_resume(filename: str, file_bytes: bytes) -> dict[str, Any]:
     """Full resume parsing pipeline: text extraction, validation, NLP & skill extraction."""
     raw_text = extract_text(filename, file_bytes)
-    doc = nlp(raw_text)
+    doc = get_nlp()(raw_text)
 
     candidate_name = extract_candidate_name(raw_text, doc)
     email = extract_email(raw_text)
