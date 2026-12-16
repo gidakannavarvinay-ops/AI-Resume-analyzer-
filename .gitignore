@@ -1,0 +1,18 @@
+# Environment & Secrets
+backend/.env
+
+# Python / Backend
+backend/*.db
+backend/__pycache__/
+backend/venv/
+backend/stored_resumes/*
+!backend/stored_resumes/.gitkeep
+*.pyc
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

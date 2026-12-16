@@ -1,0 +1,10 @@
+flask
+flask-cors
+sqlalchemy
+pymupdf
+python-docx
+spacy
+python-dotenv
+scikit-learn
+sentence-transformers
+google-genai
